@@ -10,6 +10,46 @@ The analysis covers season trends, team records, batting and bowling performance
 **Dataset:** IPL Complete Dataset 2008–2020 on [Kaggle](https://www.kaggle.com/datasets/patrickb1912/ipl-complete-dataset-20082020)  
 **Source files:** `matches.csv` and `deliveries.csv` (download separately; they are not included in this repository).
 
+## Data workflow
+
+The SQL scripts take the source CSVs from local files through MySQL cleaning and analysis. Power BI connects to the resulting MySQL database.
+
+```mermaid
+flowchart LR
+    A[matches.csv] --> C[Load into MySQL]
+    B[deliveries.csv] --> C
+    C --> D[Run data quality checks]
+    D --> E[Standardize team names and fill selected missing cities]
+    E --> F[Create analytical views]
+    E --> G[Run advanced SQL analyses]
+    F --> H[Connect Power BI reports]
+    G --> H
+```
+
+## Analysis lineage
+
+The match table provides season, team, toss, result, and venue context. Ball-by-ball deliveries provide player and innings detail; joining both tables enables season and match-level analysis.
+
+```mermaid
+flowchart TD
+    M[matches: one row per match]
+    D[deliveries: one row per recorded ball]
+    M --> S[Season and team records]
+    M --> T[Toss and match outcomes]
+    M --> V[Venue comparisons]
+    D --> B[Batting runs, boundaries, strike rate]
+    D --> W[Bowling wickets, legal balls, economy]
+    M --> J[Join on match_id]
+    D --> J
+    J --> X[Season rankings and match-by-match cumulative runs]
+    S --> P[Season Overview report]
+    T --> P
+    V --> R[Venue and Team report]
+    B --> Q[Batting Analysis report]
+    W --> U[Bowling Analysis report]
+    X --> P
+```
+
 ## Repository contents
 
 ```text
