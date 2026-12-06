@@ -1,144 +1,100 @@
-# 🏏 IPL Smart Analytics Hub
+# IPL Smart Analytics Hub
 
-An end-to-end data analytics project built on **MySQL** and **Power BI**, analyzing 13 seasons of Indian Premier League (IPL) data (2008–2020) with 179,000+ ball-by-ball records.
+An end-to-end analytics portfolio project using MySQL 8 and Power BI to explore IPL matches and ball-by-ball data from 2008–2020. The repository contains a relational schema, CSV loading and cleaning scripts, analytical SQL views, advanced queries, and four Power BI reports.
 
----
+## Project at a glance
 
-## 📌 Project Overview
+The analysis covers season trends, team records, batting and bowling performance, toss outcomes, venues, and selected head-to-head comparisons.
 
-This project demonstrates a complete data pipeline:
+**Tools:** MySQL 8, MySQL Workbench, Power BI Desktop  
+**Dataset:** IPL Complete Dataset 2008–2020 on [Kaggle](https://www.kaggle.com/datasets/patrickb1912/ipl-complete-dataset-20082020)  
+**Source files:** `matches.csv` and `deliveries.csv` (download separately; they are not included in this repository).
 
-```
-Raw CSV Data  →  MySQL (Schema + ETL + Analytics)  →  Power BI Dashboard
-```
+## Repository contents
 
-**Skills demonstrated:** Database design · ETL · Data cleaning · Advanced SQL (CTEs, Window Functions, Stored Procedures) · Power BI · DAX
-
----
-
-## 🗂️ Repository Structure
-
-```
-ipl-smart-analytics-hub/
-│
-├── data/
-│   └── (Download from Kaggle — link below)
-│
-├── sql/
-│   ├── step1_create_schema.sql       ← Create database and tables
-│   ├── step2_load_data.sql           ← Load CSV data
-│   ├── step3_data_cleaning.sql       ← Clean and standardize data
-│   ├── step4_create_views.sql        ← Analytical views for Power BI
-│   └── step5_advanced_analytics.sql  ← CTEs, Window Functions, Rankings
-│
-├── powerbi/
-│   └── IPL_Smart_Analytics_Hub.pbix  ← Power BI dashboard file
-│
-├── screenshots/
-│   ├── dashboard_season_overview.png
-│   ├── dashboard_batting.png
-│   ├── dashboard_bowling.png
-│   └── dashboard_venue.png
-│
-└── README.md
+```text
+Power BI/
+  Batting_Analysis.pbix
+  Bowling_Analysis.pbix
+  Venue_Team_analysis.pbix
+  season_overview.pbix
+SQl/
+  step1_create_schema.sql
+  step2_load_data.sql
+  step3_data_cleaning.sql
+  step4_create_views.sql
+  step5_advanced_analytics.sql
+Screen Shots/
+  Batting_Analysis.png
+  Bowling_Analysis.png
+  Season_Overview.png
+  Venue & Team Analysis.png
+README.md
 ```
 
----
+The folder names and capitalization above match the repository.
 
-## 📊 Dataset
+## Set up and run
 
-- **Source:** [Kaggle — IPL Complete Dataset 2008–2020](https://www.kaggle.com/datasets/patrickb1912/ipl-complete-dataset-20082020)
-- **Files:** `matches.csv` (~756 rows) · `deliveries.csv` (~179,000 rows)
+### Requirements
 
----
+- MySQL 8.0 or later
+- MySQL Workbench or another MySQL client
+- Power BI Desktop
+- The two CSV files downloaded from the Kaggle dataset
 
-## 🛠️ Tech Stack
+### 1. Create the database and tables
 
-| Layer | Tool |
+Open and run `SQl/step1_create_schema.sql`.
+
+### 2. Load the source CSVs
+
+In `SQl/step2_load_data.sql`, update both `LOAD DATA LOCAL INFILE` paths to the locations of your downloaded files. Enable local infile loading in your MySQL client and server settings if required, then run the script. It prints row counts for both tables.
+
+### 3. Clean and standardize
+
+Run `SQl/step3_data_cleaning.sql`. This script reports basic quality checks, standardizes historical team names, fills selected missing city values from venue names, and checks the result.
+
+### 4. Build analytical views
+
+Run `SQl/step4_create_views.sql` to create views for season summaries, team records, batting and bowling stats, venues, season batting rankings, and toss outcomes.
+
+### 5. Run the analysis queries
+
+Run `SQl/step5_advanced_analytics.sql` for top run scorers and wicket takers, a match-by-match cumulative run query for the 2019 season, phase-of-innings totals, MI–CSK head-to-head results, player-of-the-match rankings, and season win methods.
+
+### 6. Open a Power BI report
+
+Open one of the `.pbix` files in `Power BI/`. If Power BI requests credentials or cannot find the source, reconnect it to the MySQL database created above.
+
+## Power BI reports
+
+| Report | Focus |
 |---|---|
-| Database | MySQL 8.0 |
-| Query Tool | MySQL Workbench |
-| Visualization | Power BI Desktop |
-| Data Source | Kaggle (IPL 2008–2020) |
+| `season_overview.pbix` | Season trends, match outcomes, team leaderboard |
+| `Batting_Analysis.pbix` | Runs, strike rates, boundaries, batting rankings |
+| `Bowling_Analysis.pbix` | Wickets, economy, bowling rankings |
+| `Venue_Team_analysis.pbix` | Team and venue comparisons |
 
----
+Dashboard screenshots are available in `Screen Shots/`.
 
-## ⚙️ How to Run This Project
+## Metric definitions
 
-### Prerequisites
-- MySQL 8.0+ installed
-- MySQL Workbench installed
-- Power BI Desktop installed
-- IPL dataset downloaded from Kaggle
+- **Runs scored by a batter:** sum of `batsman_runs`; batter boundaries count deliveries where the batter scored exactly four or six runs.
+- **Batting strike rate:** batter runs per 100 balls faced. Wides are excluded from balls faced; no-balls count as a ball faced.
+- **Batter dismissals:** count only deliveries where `player_dismissed` equals the batter.
+- **Bowler wickets:** wickets credited to the bowler; run outs, retired hurt, retired out, and obstructing the field are excluded.
+- **Legal balls and overs:** wides and no-balls do not count as legal balls. Overs are shown in cricket notation (for example, 3.4 means 3 overs and 4 balls), and economy is runs conceded per six legal balls.
+- **Bowler runs conceded:** total delivery runs excluding byes, leg-byes, and penalty extras.
+- **Team win percentage:** wins divided by matches with a result; no-result matches are excluded from the denominator. Ties remain in the denominator and are not counted as wins.
+- **Venue average total runs:** average of the total runs recorded across both innings for matches at that venue. Interpret this alongside match format, season, and innings completeness.
 
-### Step-by-step
+The SQL files implement these definitions. In particular, the Orange Cap cumulative query is at match grain, so matches played on the same date are not merged together.
 
-**1. Run schema script**
-```
-Open MySQL Workbench → run sql/step1_create_schema.sql
-```
+## Interpretation notes
 
-**2. Enable local file loading & load data**
-```
-Run sql/step2_load_data.sql
-Update the file paths in LOAD DATA to match your local CSV location
-```
+This is a descriptive analysis of historical seasons, not a forecast or causal study. Team names are standardized across franchise renames to make longitudinal comparisons possible; that convention can combine results from different franchise eras. Venue scoring and toss outcomes are affected by season, match format, conditions, and team composition. Validate any dashboard headline against the source rows and relevant filters before using it as a decision claim.
 
-**3. Clean and standardize data**
-```
-Run sql/step3_data_cleaning.sql
-```
+## Author
 
-**4. Create analytical views**
-```
-Run sql/step4_create_views.sql
-```
-
-**5. Run advanced analytics queries**
-```
-Run sql/step5_advanced_analytics.sql
-```
-
-**6. Open Power BI Dashboard**
-```
-Open powerbi/IPL_Smart_Analytics_Hub.pbix
-Reconnect data source to your local MySQL if prompted
-```
-
----
-
-## 📈 Dashboard Pages
-
-| Page | Description |
-|---|---|
-| Season Overview | Match trends, win methods, team leaderboard |
-| Batting Analysis | Top scorers, strike rates, Orange Cap race, fours & sixes |
-| Bowling Analysis | Top wicket takers, economy rates, Purple Cap race |
-| Team & Venue | Head-to-head, toss analysis, venue heatmap |
-
----
-
-## 🔍 Key SQL Techniques Used
-
-- **CTEs** — Orange Cap and Purple Cap cumulative race queries
-- **Window Functions** — RANK(), SUM() OVER(), PARTITION BY
-- **Aggregations** — CASE WHEN for conditional counting
-- **Joins** — deliveries ↔ matches for season-level analysis
-- **Data Cleaning** — Team name standardization, NULL fixing via UPDATE
-- **Views** — 7 analytical views consumed directly by Power BI
-
----
-
-## 💡 Key Insights from the Data
-
-- Teams winning the toss and choosing to field win ~52% of matches
-- Death overs (15–19) produce 35%+ of total runs in an innings
-- Mumbai Indians have the highest all-time win percentage among full-season teams
-- Wankhede Stadium (Mumbai) is the highest-scoring venue on average
-
----
-
-## 👤 Author
-
-**[Allu Pragathi]**  
-[https://www.linkedin.com/in/allu-pragathi-0a3362259/]  
+**Allu Pragathi** · [LinkedIn](https://www.linkedin.com/in/allu-pragathi-0a3362259/)
